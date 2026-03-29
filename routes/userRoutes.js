@@ -10,11 +10,13 @@ router.put('/profile', protect, updateProfile);
 
 
 router.post("/logout", (req, res) => {
-    res.clearCookie("token", {
+    const isProd = process.env.NODE_ENV === "production";
+
+    res.clearCookie("adminToken", {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "None", // Use "Strict" or "Lax" if frontend is on same domain
-      path: "/",         // Match the original cookie path
+      secure: isProd,
+      sameSite: isProd ? "None" : "Lax",
+      path: "/",
     });
   
     res.status(200).json({ message: "Logged out successfully" });

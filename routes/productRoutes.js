@@ -54,11 +54,6 @@ router.get("/", async (req, res) => {
     if (inStock === "false") filter.countInStock = { $lte: 0 };
 
     const products = await Product.find(filter);
-
-    if (products.length === 0) {
-      return res.status(404).json({ message: "No products found" });
-    }
-
     res.status(200).json(products);
   } catch (err) {
     res.status(500).json({
@@ -75,11 +70,6 @@ router.get("/category/:categoryName", async (req, res) => {
     const products = await Product.find({
       category: { $regex: new RegExp(categoryName, "i") },
     });
-
-    if (products.length === 0) {
-      return res.status(404).json({ message: "No products found in this category" });
-    }
-
     res.status(200).json(products);
   } catch (err) {
     res.status(500).json({

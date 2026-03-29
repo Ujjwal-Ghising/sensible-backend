@@ -88,11 +88,14 @@ export const login = async (req, res) => {
       { expiresIn: '1h' }
     );
 
+    const isProd = process.env.NODE_ENV === 'production';
+
     // ✅ Send token as HttpOnly cookie
     res.cookie("adminToken", token, {
       httpOnly: true,
-      secure: true,         // ✅ because Railway uses HTTPS
-      sameSite: "None",     // ✅ critical for cross-origin
+      secure: isProd,
+      sameSite: isProd ? "None" : "Lax",
+      path: "/",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     })
 
@@ -216,10 +219,12 @@ export const resetPassword = async (req, res) => {
   }
 };
 export const logout = (req, res) => {
+  const isProd = process.env.NODE_ENV === 'production';
   res.clearCookie("adminToken", {
     httpOnly: true,
-    secure: true,
-    sameSite: "None",
+    secure: isProd,
+    sameSite: isProd ? "None" : "Lax",
+    path: "/",
   });
   res.status(200).json({ message: "Logged out successfully" });
 };

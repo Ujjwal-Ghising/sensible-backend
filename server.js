@@ -21,8 +21,8 @@ const allowedOrigins = [
   "http://localhost:5173",
   "http://localhost:5174",
   "https://sensible-admin.vercel.app",
-  "https://sensible-frontned.vercel.app",
-  "https://sensible-frontend.vercel.app",
+  "https://sensible-frontend-five.vercel.app",
+  "https://sensible-frontend-five.vercel.app",
   process.env.FRONTEND_URL,
   process.env.ADMIN_FRONTEND_URL,
 ].filter(Boolean);
