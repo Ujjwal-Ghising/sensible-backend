@@ -16,16 +16,20 @@ dotenv.config();
 connectDB();
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5001;
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "https://sensible-admin.vercel.app",
+  "https://sensible-frontned.vercel.app",
+  "https://sensible-frontend.vercel.app",
+  process.env.FRONTEND_URL,
+  process.env.ADMIN_FRONTEND_URL,
+].filter(Boolean);
 
 app.use(
   cors({
-    origin: [
-      "http://localhost:5173", 
-      "http://localhost:5174", 
-      "https://sensible-admin.vercel.app",
-      "https://sensible-frontned.vercel.app"
-    ],
+    origin: allowedOrigins,
     credentials: true,  // must be true to send cookies
   })
 );
@@ -56,7 +60,7 @@ app.get("/api/products/stock-updates", async (req, res) => {
     res.setHeader("Content-Type", "text/event-stream");
     res.setHeader("Cache-Control", "no-cache");
     res.setHeader("Connection", "keep-alive");
-8
+    // stray character removed
     res.flushHeaders();
 
     console.log("🟢 Client connected to stock updates");
@@ -94,7 +98,16 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'dist', 'index.html'));
 });
 
-// ✅ Start Server
-app.listen(PORT, () => {
+// ✅ Start Server with better error handling
+const server = app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
+});
+
+server.on('error', (err) => {
+  if (err && err.code === 'EADDRINUSE') {
+    console.error(`❌ Port ${PORT} is already in use. Set a different PORT or stop the process using it.`);
+    process.exit(1);
+  } else {
+    console.error('❌ Server error:', err);
+  }
 });
